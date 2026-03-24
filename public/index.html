@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Crave — Order with Confidence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --surface2: #f4f1ec;
+  --border: #e8e3da;
+  --ink: #1a1714;
+  --ink2: #6b6560;
+  --ink3: #a09a93;
+  --accent: #e8621a;
+  --accent-light: #fdf0e8;
+  --accent2: #2d5a3d;
+  --accent2-light: #edf5f0;
+  --blue: #1d4ed8;
+  --blue-light: #eff6ff;
+  --warm: #c4813a;
+  --warm-light: #fdf5ec;
+  --r: 8px;
+  --shadow: 0 2px 12px rgba(26,23,20,0.08);
+  --shadow-lg: 0 8px 32px rgba(26,23,20,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: #e8e3da;
+  font-family: 'Syne', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+/* PHONE SHELL */
+.phone {
+  width: 390px;
+  min-height: 780px;
+  background: var(--bg);
+  border-radius: 44px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.28), 0 0 0 1px rgba(0,0,0,0.08);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* STATUS BAR */
+.status-bar {
+  padding: 14px 28px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.status-time { font-size: 15px; font-weight: 700; color: var(--ink); }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.status-icons span { font-size: 13px; }
+
+/* SCREEN CONTAINER */
+.screens { flex: 1; overflow: hidden; position: relative; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg);
+  transform: translateX(100%);
+  transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+  scrollbar-width: none;
+}
+.screen::-webkit-scrollbar { display: none; }
+.screen.active { transform: translateX(0); }
+.screen.prev { transform: translateX(-30%); }
+
+/* ── SCREEN: SPLASH ──────────────────────────────── */
+#s-splash {
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 60px 32px;
+}
+
+.splash-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 40%, #3d2a1a 0%, #1a1714 60%);
+}
+
+.splash-logo {
+  position: relative;
+  font-family: 'Instrument Serif', serif;
+  font-size: 72px;
+  color: #fff;
+  letter-spacing: -2px;
+  margin-bottom: 8px;
+}
+
+.splash-logo em { color: var(--accent); font-style: italic; }
+
+.splash-sub {
+  position: relative;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  margin-bottom: 64px;
+}
+
+.splash-cta {
+  position: relative;
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 18px;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+  margin-bottom: 12px;
+}
+
+.splash-cta:active { transform: scale(0.97); opacity: 0.9; }
+
+.splash-login {
+  position: relative;
+  color: rgba(255,255,255,0.45);
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+  padding: 8px;
+}
+.splash-login:hover { color: rgba(255,255,255,0.7); }
+
+/* ── SCREEN: ONBOARDING ──────────────────────────── */
+.screen-pad { padding: 0 20px 32px; }
+
+.ob-header {
+  padding: 20px 20px 0;
+  margin-bottom: 28px;
+}
+
+.ob-step {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+
+.ob-step-dot {
+  height: 3px;
+  flex: 1;
+  border-radius: 2px;
+  background: var(--border);
+  transition: background 0.3s;
+}
+
+.ob-step-dot.done { background: var(--accent); }
+.ob-step-dot.active { background: var(--ink); }
+
+.ob-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 28px;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.ob-subtitle { font-size: 13px; color: var(--ink3); font-weight: 400; line-height: 1.5; }
+
+/* Tag Selectors */
+.tag-section { margin-bottom: 24px; }
+.tag-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink2);
+  margin-bottom: 10px;
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tag {
+  padding: 8px 14px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink2);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.tag:active { transform: scale(0.95); }
+.tag.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tag.avoid { background: #fff0ee; border-color: #f4a999; color: #c0392b; }
+
+/* Spice slider */
+.spice-track {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.spice-seg {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  text-align: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--surface);
+}
+
+.spice-seg.active { border-color: var(--accent); background: var(--accent-light); }
+
+/* ── CONTEXT SCREEN ───────────────────────────────── */
+.ctx-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.ctx-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 12px;
+}
+
+.ctx-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ctx-opt {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ctx-opt.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.venue-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+
+.venue-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.venue-info { flex: 1; }
+.venue-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+.venue-meta { font-size: 12px; color: var(--ink3); margin-top: 2px; font-weight: 400; }
+.venue-arrow { color: var(--ink3); font-size: 18px; }
+
+/* ── MENU INPUT SCREEN ────────────────────────────── */
+.menu-tabs {
+  display: flex;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 20px;
+  gap: 4px;
+}
+
+.menu-tab {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink3);
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: none;
+  font-family: 'Syne', sans-serif;
+}
+
+.menu-tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.menu-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  color: var(--ink);
+  padding: 14px;
+  height: 200px;
+  resize: none;
+  outline: none;
+  line-height: 1.6;
+  transition: border-color 0.2s;
+}
+.menu-textarea:focus { border-color: var(--ink); }
+
+.menu-hint {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-top: 8px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.sample-menus { margin-top: 16px; }
+.sample-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 8px;
+}
+
+.sample-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.sample-btn {
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.sample-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── RESULTS SCREEN ────────────────────────────────── */
+.results-hero {
+  background: var(--ink);
+  padding: 20px 20px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.results-hero::before {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle, rgba(232,98,26,0.3) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.results-venue-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 100px;
+  padding: 5px 12px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+
+.results-headline {
+  font-family: 'Instrument Serif', serif;
+  font-size: 26px;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.results-sub { font-size: 12px; color: rgba(255,255,255,0.45); font-weight: 400; }
+
+.context-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+
+.ctx-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--ink2);
+  font-weight: 600;
+}
+
+.rec-list { padding: 16px 16px 32px; }
+
+/* REC CARD */
+.rec-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+  animation: slideUp 0.4s ease both;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.rec-card:nth-child(2) { animation-delay: 0.07s; }
+.rec-card:nth-child(3) { animation-delay: 0.14s; }
+.rec-card:nth-child(4) { animation-delay: 0.21s; }
+
+.rec-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+.rec-card-top {
+  padding: 16px 16px 12px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.rec-rank-badge {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rec-rank-badge.top { background: var(--accent); }
+
+.rec-info { flex: 1; }
+
+.rec-name {
+  font-family: 'Instrument Serif', serif;
+  font-size: 19px;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.rec-dish-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.rec-dish-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+
+.rec-dish-tag.cuisine { background: var(--accent-light); color: var(--accent); }
+.rec-dish-tag.diet { background: var(--accent2-light); color: var(--accent2); }
+.rec-dish-tag.flavor { background: var(--warm-light); color: var(--warm); }
+.rec-dish-tag.spice { background: #fef2f2; color: #dc2626; }
+
+.rec-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-bar-track {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), #f59e0b);
+  transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.score-num {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+  min-width: 36px;
+  text-align: right;
+}
+
+/* EXPLANATION */
+.rec-why {
+  padding: 12px 16px;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.rec-why-icon {
+  font-size: 14px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.rec-why-text {
+  font-size: 12px;
+  color: var(--ink2);
+  font-weight: 400;
+  line-height: 1.55;
+  font-family: 'Syne', sans-serif;
+}
+
+/* FEEDBACK */
+.rec-actions {
+  padding: 10px 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+}
+
+.action-btn {
+  flex: 1;
+  padding: 9px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: none;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.action-btn.order { background: var(--ink); border-color: var(--ink); color: #fff; }
+.action-btn.order:hover { background: var(--accent); border-color: var(--accent); }
+.action-btn.skip:hover { border-color: var(--ink3); color: var(--ink); }
+.action-btn.save:hover { border-color: var(--accent2); color: var(--accent2); }
+
+.action-btn.selected-order { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.action-btn.selected-skip { background: var(--surface2); color: var(--ink3); }
+
+/* FEEDBACK MODAL */
+.fb-overlay {
+  position: fixed; inset: 0;
+  background: rgba(26,23,20,0.55);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.fb-overlay.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.fb-sheet {
+  width: 390px;
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  padding: 12px 20px 36px;
+  transform: translateY(100%);
+  transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.fb-overlay.show .fb-sheet {
+  transform: translateY(0);
+}
+
+.fb-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+
+.fb-dish-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface2);
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.fb-dish-emoji { font-size: 28px; }
+
+.fb-dish-info { flex: 1; }
+.fb-dish-name {
+  font-family: 'Instrument Serif', serif;
+  font-size: 17px;
+  color: var(--ink);
+}
+.fb-dish-venue { font-size: 11px; color: var(--ink3); font-weight: 400; margin-top: 2px; }
+
+.fb-question {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.fb-sub {
+  font-size: 12px;
+  color: var(--ink3);
+  font-weight: 400;
+  margin-bottom: 16px;
+}
+
+.fb-rating-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.fb-star {
+  flex: 1;
+  padding: 14px 4px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface2);
+  font-size: 22px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.fb-star span {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ink3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fb-star:hover, .fb-star.active {
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+.fb-star.active span { color: var(--accent); }
+
+.fb-skip-link {
+  display: block;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink3);
+  cursor: pointer;
+  padding: 8px;
+  margin-top: -8px;
+}
+.fb-skip-link:hover { color: var(--ink2); }
+
+/* FEEDBACK LOG on profile */
+.fb-log-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.fb-log-emoji { font-size: 20px; }
+.fb-log-info { flex: 1; }
+.fb-log-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+.fb-log-meta { font-size: 11px; color: var(--ink3); font-weight: 400; margin-top: 2px; }
+.fb-log-rating { font-size: 13px; }
+
+/* LOADING SKELETON */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface2) 25%, var(--border) 50%, var(--surface2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.skeleton-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+  padding: 16px;
+}
+
+/* PROFILE SCREEN */
+.profile-header {
+  padding: 20px;
+  background: var(--ink);
+  color: #fff;
+}
+
+.profile-avatar {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Instrument Serif', serif;
+  font-size: 28px;
+  color: #fff;
+  margin-bottom: 12px;
+}
+
+.profile-name { font-family: 'Instrument Serif', serif; font-size: 24px; margin-bottom: 2px; }
+.profile-meta { font-size: 12px; color: rgba(255,255,255,0.45); font-weight: 400; }
+
+.stat-row {
+  display: flex;
+  gap: 1px;
+  background: var(--border);
+}
+
+.stat-box {
+  flex: 1;
+  background: var(--surface);
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.stat-num { font-size: 22px; font-weight: 800; color: var(--ink); }
+.stat-label { font-size: 10px; color: var(--ink3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+.pref-section { padding: 20px; }
+.pref-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 12px;
+}
+
+.affinity-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.affinity-label { font-size: 13px; font-weight: 600; color: var(--ink); min-width: 90px; }
+
+.affinity-track {
+  flex: 1; height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.affinity-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.affinity-pct { font-size: 11px; font-weight: 700; color: var(--ink2); min-width: 30px; text-align: right; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  flex-shrink: 0;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 8px 0 16px;
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 0;
+  transition: opacity 0.15s;
+}
+
+.nav-icon { font-size: 20px; }
+.nav-label { font-size: 10px; font-weight: 700; color: var(--ink3); letter-spacing: 0.04em; }
+.nav-btn.active .nav-label { color: var(--accent); }
+
+/* BUTTONS */
+.btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 10px;
+  border: none;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn:active { transform: scale(0.97); opacity: 0.9; }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-outline { background: none; border: 1.5px solid var(--border); color: var(--ink2); }
+
+.btn-row { display: flex; gap: 10px; margin-top: 12px; }
+.btn-row .btn { flex: 1; }
+
+/* BACK BTN */
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink2);
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 20px;
+}
+
+.back-btn:hover { color: var(--ink); }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* FEEDBACK TOAST */
+.toast {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* HISTORY SECTION */
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-emoji { font-size: 22px; }
+.history-info { flex: 1; }
+.history-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.history-venue { font-size: 11px; color: var(--ink3); font-weight: 400; margin-top: 2px; }
+.history-rating { font-size: 14px; }
+
+/* EMPTY */
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--ink3);
+}
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-title { font-weight: 700; font-size: 16px; color: var(--ink2); margin-bottom: 6px; }
+.empty-sub { font-size: 13px; font-weight: 400; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+  <div class="status-bar">
+    <span class="status-time" id="clock">9:41</span>
+    <div class="status-icons">
+      <span>●●●</span><span>WiFi</span><span>🔋</span>
+    </div>
+  </div>
+
+  <div class="screens" id="screens">
+
+    <!-- ═══ SPLASH ═══════════════════════════════════════ -->
+    <div class="screen active" id="s-splash">
+      <div class="splash-bg"></div>
+      <div class="splash-logo">Crave<em>.</em></div>
+      <div class="splash-sub">Order with confidence</div>
+      <button class="splash-cta" onclick="go('s-onboard1')">Get started</button>
+      <div class="splash-login" onclick="loginDemo()">Already have an account? Sign in</div>
+    </div>
+
+    <!-- ═══ ONBOARDING 1: Cuisines ════════════════════════ -->
+    <div class="screen" id="s-onboard1">
+      <div class="ob-header">
+        <div class="ob-step">
+          <div class="ob-step-dot active"></div>
+          <div class="ob-step-dot"></div>
+          <div class="ob-step-dot"></div>
+          <div class="ob-step-dot"></div>
+        </div>
+        <div class="ob-title">What cuisines<br>do you love?</div>
+        <div class="ob-subtitle">Select all that apply. We'll use this to rank menu items.</div>
+      </div>
+
+      <div class="screen-pad">
+        <div class="tag-section">
+          <div class="tag-label">Tap to select</div>
+          <div class="tags" id="cuisine-tags"></div>
+        </div>
+        <div class="btn btn-dark" onclick="go('s-onboard2')" style="margin-top:8px">Continue →</div>
+        <div class="btn btn-outline" onclick="go('s-onboard2')" style="margin-top:8px">Skip for now</div>
+      </div>
+    </div>
+
+    <!-- ═══ ONBOARDING 2: Flavors & Ingredients ═══════════ -->
+    <div class="screen" id="s-onboard2">
+      <div class="ob-header">
+        <div class="ob-step">
+          <div class="ob-step-dot done"></div>
+          <div class="ob-step-dot active"></div>
+          <div class="ob-step-dot"></div>
+          <div class="ob-step-dot"></div>
+        </div>
+        <div class="ob-title">Flavours &<br>ingredients</div>
+        <div class="ob-subtitle">Click once to love ❤️ · twice to avoid 🚫</div>
+      </div>
+
+      <div class="screen-pad">
+        <div class="tag-section">
+          <div class="tag-label">Flavour profiles</div>
+          <div class="tags" id="flavor-tags"></div>
+        </div>
+        <div class="tag-section">
+          <div class="tag-label">Key ingredients</div>
+          <div class="tags" id="ingredient-tags"></div>
+        </div>
+        <div class="btn btn-dark" onclick="go('s-onboard3')" style="margin-top:8px">Continue →</div>
+      </div>
+    </div>
+
+    <!-- ═══ ONBOARDING 3: Dietary + Spice ═════════════════ -->
+    <div class="screen" id="s-onboard3">
+      <div class="ob-header">
+        <div class="ob-step">
+          <div class="ob-step-dot done"></div>
+          <div class="ob-step-dot done"></div>
+          <div class="ob-step-dot active"></div>
+          <div class="ob-step-dot"></div>
+        </div>
+        <div class="ob-title">Dietary needs<br>& spice</div>
+        <div class="ob-subtitle">We'll always filter out anything that doesn't work for you.</div>
+      </div>
+      <div class="screen-pad">
+        <div class="tag-section">
+          <div class="tag-label">Dietary restrictions</div>
+          <div class="tags" id="dietary-tags"></div>
+        </div>
+        <div class="tag-section">
+          <div class="tag-label">Spice tolerance</div>
+          <div class="spice-track" id="spice-track"></div>
+        </div>
+        <div class="btn btn-dark" onclick="go('s-onboard4')" style="margin-top:8px">Continue →</div>
+      </div>
+    </div>
+
+    <!-- ═══ ONBOARDING 4: Done ════════════════════════════ -->
+    <div class="screen" id="s-onboard4">
+      <div class="ob-header">
+        <div class="ob-step">
+          <div class="ob-step-dot done"></div>
+          <div class="ob-step-dot done"></div>
+          <div class="ob-step-dot done"></div>
+          <div class="ob-step-dot active"></div>
+        </div>
+        <div class="ob-title">Your taste<br>profile is ready ✦</div>
+        <div class="ob-subtitle">Crave learns from every order. The more you use it, the sharper it gets.</div>
+      </div>
+      <div class="screen-pad">
+        <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:16px;margin-bottom:20px;">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px">Profile Summary</div>
+          <div id="profile-summary" style="font-size:13px;color:var(--ink2);line-height:1.8;font-weight:400;"></div>
+        </div>
+        <div class="btn btn-accent" onclick="go('s-home')">Start discovering →</div>
+      </div>
+    </div>
+
+    <!-- ═══ HOME ══════════════════════════════════════════ -->
+    <div class="screen" id="s-home">
+      <div style="padding:20px 20px 0;">
+        <div style="font-size:12px;font-weight:600;color:var(--ink3);margin-bottom:4px;">Good evening,</div>
+        <div style="font-family:'Instrument Serif',serif;font-size:28px;color:var(--ink);margin-bottom:20px;">What are you<br><em>craving</em> tonight?</div>
+
+        <div class="venue-row" onclick="go('s-context')">
+          <div class="venue-icon">🍽</div>
+          <div class="venue-info">
+            <div class="venue-name">Scan a menu</div>
+            <div class="venue-meta">Get real-time recommendations</div>
+          </div>
+          <div class="venue-arrow">›</div>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:12px;">Recent venues</div>
+
+        <div class="venue-row" style="cursor:pointer;" onclick="loadVenue('Nobu Malibu', '🐟', 'Japanese · Omakase · $$$$')">
+          <div class="venue-icon">🐟</div>
+          <div class="venue-info">
+            <div class="venue-name">Nobu Malibu</div>
+            <div class="venue-meta">Japanese · Omakase · $$$$</div>
+          </div>
+          <div class="venue-arrow">›</div>
+        </div>
+
+        <div class="venue-row" style="cursor:pointer;" onclick="loadVenue('Gjelina', '🌿', 'California · Seasonal · $$$')">
+          <div class="venue-icon">🌿</div>
+          <div class="venue-info">
+            <div class="venue-name">Gjelina</div>
+            <div class="venue-meta">California · Seasonal · $$$</div>
+          </div>
+          <div class="venue-arrow">›</div>
+        </div>
+
+        <div class="venue-row" style="cursor:pointer;" onclick="loadVenue('Howlin\' Ray\'s', '🔥', 'Nashville Hot Chicken · $$')">
+          <div class="venue-icon">🔥</div>
+          <div class="venue-info">
+            <div class="venue-name">Howlin' Ray's</div>
+            <div class="venue-meta">Nashville Hot Chicken · $$</div>
+          </div>
+          <div class="venue-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CONTEXT CAPTURE ════════════════════════════════ -->
+    <div class="screen" id="s-context">
+      <div style="padding:20px;">
+        <button class="back-btn" onclick="go('s-home')">← Back</button>
+        <div class="ob-title" style="margin-bottom:6px;">Set the scene</div>
+        <div class="ob-subtitle" style="margin-bottom:20px;">Context helps us recommend what you'll actually want right now.</div>
+
+        <div class="ctx-card">
+          <div class="ctx-card-label">🕐 Time of day</div>
+          <div class="ctx-options" id="ctx-time"></div>
+        </div>
+
+        <div class="ctx-card">
+          <div class="ctx-card-label">😌 How are you feeling?</div>
+          <div class="ctx-options" id="ctx-mood"></div>
+        </div>
+
+        <div class="ctx-card">
+          <div class="ctx-card-label">👥 Who are you with?</div>
+          <div class="ctx-options" id="ctx-group"></div>
+        </div>
+
+        <div class="ctx-card">
+          <div class="ctx-card-label">🌤 Outside right now</div>
+          <div class="ctx-options" id="ctx-weather"></div>
+        </div>
+
+        <div style="height:16px;"></div>
+        <div class="btn btn-dark" onclick="go('s-menu')">Set venue & menu →</div>
+      </div>
+    </div>
+
+    <!-- ═══ MENU INPUT ══════════════════════════════════════ -->
+    <div class="screen" id="s-menu">
+      <div style="padding:20px 20px 32px;">
+        <button class="back-btn" onclick="go('s-context')">← Back</button>
+        <div class="ob-title" style="margin-bottom:6px;">What's on the menu?</div>
+        <div class="ob-subtitle" style="margin-bottom:16px;">Scan it, photograph it, or type it — we'll figure out the rest.</div>
+
+        <!-- INPUT MODE TABS -->
+        <div class="menu-tabs" style="margin-bottom:16px;">
+          <button class="menu-tab active" id="tab-camera" onclick="switchMenuTab('camera')">📷 Camera</button>
+          <button class="menu-tab" id="tab-photo" onclick="switchMenuTab('photo')">🖼 Photo</button>
+          <button class="menu-tab" id="tab-type" onclick="switchMenuTab('type')">✏️ Type</button>
+        </div>
+
+        <!-- CAMERA MODE -->
+        <div id="mode-camera">
+          <div id="camera-preview" style="position:relative;border-radius:12px;overflow:hidden;background:var(--ink);margin-bottom:12px;display:none;">
+            <video id="camera-video" style="width:100%;display:block;border-radius:12px;" autoplay playsinline muted></video>
+            <div style="position:absolute;inset:0;border:2px solid rgba(232,98,26,0.6);border-radius:12px;pointer-events:none;"></div>
+            <div style="position:absolute;bottom:12px;left:0;right:0;text-align:center;">
+              <button onclick="capturePhoto()" style="background:var(--accent);color:#fff;border:none;border-radius:100px;padding:12px 28px;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;">📸 Capture</button>
+            </div>
+          </div>
+          <div id="camera-placeholder" style="border:2px dashed var(--border);border-radius:12px;padding:32px 20px;text-align:center;margin-bottom:12px;cursor:pointer;" onclick="startCamera()">
+            <div style="font-size:36px;margin-bottom:10px;">📷</div>
+            <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;">Tap to open camera</div>
+            <div style="font-size:12px;color:var(--ink3);">Point at the menu — we'll read it for you</div>
+          </div>
+          <canvas id="capture-canvas" style="display:none;"></canvas>
+          <div id="camera-preview-img" style="display:none;margin-bottom:12px;">
+            <img id="captured-img" style="width:100%;border-radius:12px;border:1.5px solid var(--border);" />
+            <button onclick="retakePhoto()" style="margin-top:8px;width:100%;padding:10px;background:none;border:1.5px solid var(--border);border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;">↩ Retake</button>
+          </div>
+        </div>
+
+        <!-- PHOTO UPLOAD MODE -->
+        <div id="mode-photo" style="display:none;">
+          <label for="photo-upload" style="display:block;border:2px dashed var(--border);border-radius:12px;padding:32px 20px;text-align:center;margin-bottom:12px;cursor:pointer;">
+            <div style="font-size:36px;margin-bottom:10px;">🖼</div>
+            <div style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;">Upload a menu photo</div>
+            <div style="font-size:12px;color:var(--ink3);">Tap to choose from your gallery</div>
+            <input type="file" id="photo-upload" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+          </label>
+          <div id="photo-preview-img" style="display:none;margin-bottom:12px;">
+            <img id="uploaded-img" style="width:100%;border-radius:12px;border:1.5px solid var(--border);max-height:220px;object-fit:cover;" />
+            <button onclick="clearPhoto()" style="margin-top:8px;width:100%;padding:10px;background:none;border:1.5px solid var(--border);border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;">✕ Remove photo</button>
+          </div>
+        </div>
+
+        <!-- TYPE MODE -->
+        <div id="mode-type" style="display:none;">
+          <textarea id="menu-input" class="menu-textarea" placeholder="Paste or type menu items here…
+
+e.g.
+Spicy Tuna on Crispy Rice
+Black Cod Miso
+Wagyu Gyoza
+Rock Shrimp Tempura
+…"></textarea>
+          <div class="menu-hint" style="margin-bottom:12px;">Separate items with commas or new lines.</div>
+          <div class="sample-menus">
+            <div class="sample-label">Load a sample menu</div>
+            <div class="sample-row" style="margin-bottom:4px;">
+              <button class="sample-btn" onclick="loadSample('nobu')">🐟 Nobu</button>
+              <button class="sample-btn" onclick="loadSample('gjelina')">🌿 Gjelina</button>
+              <button class="sample-btn" onclick="loadSample('howlin')">🔥 Howlin' Ray's</button>
+              <button class="sample-btn" onclick="loadSample('thai')">🌶 Thai Garden</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VENUE + STATUS -->
+        <div style="margin-top:16px;margin-bottom:12px;">
+          <div class="tag-label" style="margin-bottom:8px;">Venue name (optional)</div>
+          <input type="text" id="venue-input" class="menu-textarea" style="height:44px;padding:12px 14px;"
+            placeholder="e.g. Nobu, Gjelina, Howlin' Ray's…">
+        </div>
+
+        <div id="scan-status" style="display:none;padding:10px 14px;background:var(--accent-light);border:1.5px solid var(--accent);border-radius:8px;font-size:12px;color:var(--accent);font-weight:600;margin-bottom:12px;"></div>
+
+        <div class="btn btn-accent" id="get-recs-btn" onclick="getRecommendations()">Get my recommendations →</div>
+      </div>
+    </div>
+
+    <!-- ═══ RESULTS ══════════════════════════════════════════ -->
+    <div class="screen" id="s-results">
+      <div class="results-hero">
+        <div class="results-venue-badge" id="res-venue-badge">🍽 Restaurant</div>
+        <div class="results-headline">Your top picks,<br>ranked for you</div>
+        <div class="results-sub" id="res-sub">Based on your taste profile & context</div>
+      </div>
+
+      <div class="context-pills" id="ctx-pills"></div>
+
+      <div class="rec-list" id="rec-list">
+        <!-- skeleton while loading -->
+        <div class="skeleton-card" id="sk1">
+          <div class="skeleton" style="height:18px;width:60%;margin-bottom:10px;"></div>
+          <div class="skeleton" style="height:12px;width:40%;margin-bottom:16px;"></div>
+          <div class="skeleton" style="height:8px;width:100%;"></div>
+        </div>
+        <div class="skeleton-card" id="sk2">
+          <div class="skeleton" style="height:18px;width:55%;margin-bottom:10px;"></div>
+          <div class="skeleton" style="height:12px;width:35%;margin-bottom:16px;"></div>
+          <div class="skeleton" style="height:8px;width:100%;"></div>
+        </div>
+        <div class="skeleton-card" id="sk3">
+          <div class="skeleton" style="height:18px;width:65%;margin-bottom:10px;"></div>
+          <div class="skeleton" style="height:12px;width:45%;margin-bottom:16px;"></div>
+          <div class="skeleton" style="height:8px;width:100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROFILE ══════════════════════════════════════════ -->
+    <div class="screen" id="s-profile">
+      <div class="profile-header">
+        <div class="profile-avatar">A</div>
+        <div class="profile-name">Alex</div>
+        <div class="profile-meta">Member since 2024 · 24 orders tracked</div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num">24</div><div class="stat-label">Orders</div></div>
+        <div class="stat-box"><div class="stat-num">91%</div><div class="stat-label">Match rate</div></div>
+        <div class="stat-box"><div class="stat-num">7</div><div class="stat-label">Cuisines</div></div>
+        <div class="stat-box"><div class="stat-num">4.6★</div><div class="stat-label">Avg rating</div></div>
+      </div>
+
+      <div class="pref-section">
+        <div class="pref-section-title">Cuisine Affinities</div>
+        <div id="affinity-list"></div>
+      </div>
+
+      <div style="padding: 0 20px;">
+        <div class="divider"></div>
+        <div class="pref-section-title">Feedback & order history</div>
+        <div id="history-list"></div>
+      </div>
+
+      <div style="height:20px;"></div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- BOTTOM NAV (hidden on splash/onboarding) -->
+  <div class="bottom-nav" id="bottom-nav" style="display:none;">
+    <button class="nav-btn active" id="nav-home" onclick="navTo('s-home','nav-home')">
+      <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" id="nav-rec" onclick="go('s-context');setNav('nav-rec')">
+      <span class="nav-icon">✦</span><span class="nav-label">Recommend</span>
+    </button>
+    <button class="nav-btn" id="nav-profile" onclick="navTo('s-profile','nav-profile')">
+      <span class="nav-icon">👤</span><span class="nav-label">Profile</span>
+    </button>
+  </div>
+
+</div><!-- /phone -->
+
+<!-- FEEDBACK MODAL -->
+<div class="fb-overlay" id="fb-overlay" onclick="closeFeedback(event)">
+  <div class="fb-sheet" id="fb-sheet">
+    <div class="fb-handle"></div>
+    <div class="fb-dish-row">
+      <div class="fb-dish-emoji" id="fb-emoji">🍽</div>
+      <div class="fb-dish-info">
+        <div class="fb-dish-name" id="fb-dish-name">Dish Name</div>
+        <div class="fb-dish-venue" id="fb-dish-venue">Restaurant</div>
+      </div>
+    </div>
+    <div class="fb-question">How was it?</div>
+    <div class="fb-sub">Your rating helps Crave learn your taste — takes 2 seconds.</div>
+    <div class="fb-rating-row">
+      <div class="fb-star" onclick="submitFeedback(1, this)">😞<span>Nope</span></div>
+      <div class="fb-star" onclick="submitFeedback(2, this)">😐<span>OK</span></div>
+      <div class="fb-star" onclick="submitFeedback(3, this)">🙂<span>Good</span></div>
+      <div class="fb-star" onclick="submitFeedback(4, this)">😋<span>Loved</span></div>
+    </div>
+    <div class="fb-skip-link" onclick="closeFeedback()">Haven't eaten yet — remind me later</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════
+const state = {
+  prefs: {
+    cuisines: {}, flavors: {}, ingredients: {},
+    dietary: [], spice: 1
+  },
+  context: {
+    time: 'Dinner', mood: 'Relaxed', group: 'Solo', weather: 'Cool'
+  },
+  currentVenue: '',
+  history: [
+    {name:'Black Cod Miso', venue:'Nobu', emoji:'🐟', rating:'⭐⭐⭐⭐⭐'},
+    {name:'Spicy Tuna Roll', venue:'Sugarfish', emoji:'🍣', rating:'⭐⭐⭐⭐'},
+    {name:'Nashville Hot Thighs', venue:"Howlin' Ray's", emoji:'🔥', rating:'⭐⭐⭐⭐⭐'},
+    {name:'Burrata Toast', venue:'Gjelina', emoji:'🥗', rating:'⭐⭐⭐⭐'},
+  ]
+};
+
+// ══════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════
+let current = 's-splash';
+const mainScreens = new Set(['s-home','s-results','s-profile']);
+
+function go(id) {
+  const prev = document.getElementById(current);
+  const next = document.getElementById(id);
+  if (!next) return;
+  prev.classList.remove('active');
+  prev.classList.add('prev');
+  setTimeout(() => prev.classList.remove('prev'), 400);
+  next.classList.add('active');
+  current = id;
+
+  const nav = document.getElementById('bottom-nav');
+  nav.style.display = mainScreens.has(id) || id === 's-context' || id === 's-menu' || id === 's-results' ? 'flex' : 'none';
+
+  if (id === 's-onboard4') buildSummary();
+  if (id === 's-profile') buildProfile();
+}
+
+function navTo(screenId, navId) {
+  go(screenId);
+  setNav(navId);
+}
+
+function setNav(navId) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(navId)?.classList.add('active');
+}
+
+function loginDemo() {
+  go('s-home');
+  document.getElementById('bottom-nav').style.display = 'flex';
+}
+
+function loadVenue(name, icon, meta) {
+  state.currentVenue = name;
+  go('s-context');
+  setNav('nav-rec');
+}
+
+// ══════════════════════════════════════════════════════════
+// ONBOARDING DATA
+// ══════════════════════════════════════════════════════════
+const CUISINES = ['Italian','Japanese','Mexican','Thai','Indian','Chinese','Mediterranean','Korean','French','Vietnamese','Middle Eastern','Ethiopian','American','Greek'];
+const FLAVORS  = ['Umami','Sweet','Salty','Sour','Spicy','Smoky','Rich & creamy','Light & fresh','Herby','Bitter','Funky'];
+const INGREDIENTS = ['Seafood','Chicken','Beef','Pork','Tofu','Mushrooms','Avocado','Cheese','Noodles','Eggs','Lamb','Shrimp'];
+const DIETARY = ['None','Vegetarian','Vegan','Gluten-free','Dairy-free','Halal','Nut-free'];
+const SPICE = ['🧊 None','🌶 Mild','🔥 Medium','💀 Hot'];
+
+function makeToggleTags(containerId, items, key, avoidable=false) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  items.forEach(item => {
+    const t = document.createElement('div');
+    t.className = 'tag';
+    const val = state.prefs[key][item] || 0;
+    if (val===1) t.classList.add('on');
+    if (val===-1) t.classList.add('avoid');
+    t.textContent = val===1 ? '✓ '+item : val===-1 ? '✗ '+item : item;
+    t.onclick = () => {
+      const cur = state.prefs[key][item] || 0;
+      if (!avoidable) state.prefs[key][item] = cur===1?0:1;
+      else state.prefs[key][item] = cur===0?1:cur===1?-1:0;
+      makeToggleTags(containerId, items, key, avoidable);
+    };
+    el.appendChild(t);
+  });
+}
+
+function makeDietaryTags() {
+  const el = document.getElementById('dietary-tags');
+  el.innerHTML='';
+  DIETARY.forEach(d => {
+    const t = document.createElement('div');
+    t.className = 'tag' + (state.prefs.dietary.includes(d) ? ' on' : '');
+    t.textContent = state.prefs.dietary.includes(d) ? '✓ '+d : d;
+    t.onclick = () => {
+      if (d==='None') state.prefs.dietary=['None'];
+      else {
+        state.prefs.dietary = state.prefs.dietary.filter(x=>x!=='None');
+        if (state.prefs.dietary.includes(d)) state.prefs.dietary=state.prefs.dietary.filter(x=>x!==d);
+        else state.prefs.dietary.push(d);
+      }
+      makeDietaryTags();
+    };
+    el.appendChild(t);
+  });
+}
+
+function makeSpice() {
+  const el = document.getElementById('spice-track');
+  el.innerHTML='';
+  SPICE.forEach((s,i) => {
+    const b = document.createElement('div');
+    b.className='spice-seg'+(state.prefs.spice===i?' active':'');
+    b.innerHTML=s.split(' ')[0];
+    b.title=s;
+    b.onclick=()=>{state.prefs.spice=i;makeSpice();};
+    el.appendChild(b);
+  });
+}
+
+// CONTEXT OPTIONS
+function makeCtxOptions(containerId, items, stateKey) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML='';
+  items.forEach(item => {
+    const b = document.createElement('div');
+    b.className='ctx-opt'+(state.context[stateKey]===item?' on':'');
+    b.textContent=item;
+    b.onclick=()=>{state.context[stateKey]=item;makeCtxOptions(containerId,items,stateKey);};
+    el.appendChild(b);
+  });
+}
+
+// SUMMARY
+function buildSummary() {
+  const likedC = Object.entries(state.prefs.cuisines).filter(([,v])=>v===1).map(([k])=>k);
+  const likedF = Object.entries(state.prefs.flavors).filter(([,v])=>v===1).map(([k])=>k);
+  const avoided = Object.entries(state.prefs.ingredients).filter(([,v])=>v===-1).map(([k])=>k);
+  const lines = [];
+  if (likedC.length) lines.push(`🌍 Cuisines: <b>${likedC.slice(0,4).join(', ')}</b>${likedC.length>4?` +${likedC.length-4} more`:''}`);
+  if (likedF.length) lines.push(`✨ Flavours: <b>${likedF.slice(0,3).join(', ')}</b>`);
+  if (state.prefs.dietary.length && !state.prefs.dietary.includes('None')) lines.push(`🥦 Dietary: <b>${state.prefs.dietary.join(', ')}</b>`);
+  lines.push(`🌶 Spice: <b>${SPICE[state.prefs.spice]}</b>`);
+  if (avoided.length) lines.push(`🚫 Avoids: <b>${avoided.join(', ')}</b>`);
+  document.getElementById('profile-summary').innerHTML = lines.join('<br>') || 'No preferences set yet. You can update anytime.';
+}
+
+// PROFILE SCREEN
+function buildProfile() {
+  // affinities
+  const affinities = [
+    {label:'Japanese', pct:94},
+    {label:'Thai', pct:81},
+    {label:'Italian', pct:74},
+    {label:'Mexican', pct:68},
+    {label:'Korean', pct:55},
+  ];
+  document.getElementById('affinity-list').innerHTML = affinities.map(a =>
+    `<div class="affinity-item">
+      <span class="affinity-label">${a.label}</span>
+      <div class="affinity-track"><div class="affinity-fill" style="width:${a.pct}%"></div></div>
+      <span class="affinity-pct">${a.pct}%</span>
+    </div>`
+  ).join('');
+
+  const feedbackLog = state.feedbackLog || [];
+  const displayItems = feedbackLog.length ? feedbackLog : state.history;
+
+  document.getElementById('history-list').innerHTML = displayItems.length
+    ? displayItems.map(h => {
+        const ratingDisplay = h.rating
+          ? h.rating
+          : '<span style="color:var(--ink3);font-size:11px;font-weight:400;">Awaiting feedback</span>';
+        return `<div class="fb-log-item">
+          <div class="fb-log-emoji">${h.emoji || '🍽'}</div>
+          <div class="fb-log-info">
+            <div class="fb-log-name">${h.name}</div>
+            <div class="fb-log-meta">${h.venue}${h.timestamp ? ' · ' + h.timestamp : ''}</div>
+          </div>
+          <div class="fb-log-rating">${ratingDisplay}</div>
+        </div>`;
+      }).join('')
+    : '<div style="font-size:13px;color:var(--ink3);padding:12px 0;font-weight:400;">No orders tracked yet.</div>';
+}
+
+// ══════════════════════════════════════════════════════════
+// SAMPLE MENUS
+// ══════════════════════════════════════════════════════════
+const SAMPLES = {
+  nobu: {
+    venue: 'Nobu Malibu',
+    menu: `Spicy Tuna on Crispy Rice
+Black Cod with Miso
+Wagyu Gyoza
+Rock Shrimp Tempura with Creamy Spicy Sauce
+Salmon Yuzu Jalapeño
+Yellowtail Sashimi with Jalapeño
+New Style Sashimi (Salmon, Tuna, or Halibut)
+Lobster Ceviche
+Chicken Karashi Su Miso
+Lamb Chops with Anticucho Sauce
+Miso Soup
+Edamame
+Omakase Sashimi Platter
+Chocolate Bento Box`
+  },
+  gjelina: {
+    venue: 'Gjelina',
+    menu: `Burrata with Stone Fruit & Hazelnuts
+Avocado Toast with Sesame & Chili
+Roasted Cauliflower with Tahini & Pomegranate
+Wild Mushroom Pizza with Truffle Oil
+Grilled Octopus with Salsa Verde
+Shaved Brussels Sprouts Salad with Lemon & Parmigiano
+Lamb Meatballs with Harissa
+Pan-Roasted Halibut with Capers & Brown Butter
+Duck Confit with Cherry Jus
+Chocolate Budino
+Seasonal Tart`
+  },
+  howlin: {
+    venue: "Howlin' Ray's",
+    menu: `Classic Nashville Hot Chicken Sandwich
+Nashville Hot Tenders
+Nashville Hot Thighs (bone-in)
+Country Style Chicken Sandwich (no spice)
+Hot Fish Sandwich
+Mac & Cheese
+Coleslaw
+Pickle Brined Fries
+Honey Biscuits
+Sweet Tea
+Banana Pudding`
+  },
+  thai: {
+    venue: 'Thai Garden',
+    menu: `Pad Thai with Shrimp
+Green Curry with Tofu
+Red Curry with Chicken
+Massaman Curry with Beef
+Tom Yum Soup
+Tom Kha Coconut Soup
+Som Tum (Green Papaya Salad)
+Spring Rolls
+Mango Sticky Rice
+Pad See Ew
+Crispy Pork Belly
+Satay with Peanut Sauce`
+  }
+};
+
+function loadSample(key) {
+  const s = SAMPLES[key];
+  switchMenuTab('type');
+  document.getElementById('venue-input').value = s.venue;
+  document.getElementById('menu-input').value = s.menu;
+  state.currentVenue = s.venue;
+}
+
+// ══════════════════════════════════════════════════════════
+// API — calls our own serverless function, key stays server-side
+// ══════════════════════════════════════════════════════════
+const GROQ_TEXT_MODEL   = 'llama-3.3-70b-versatile';
+const GROQ_VISION_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct';
+
+async function groqChat(messages, model = GROQ_TEXT_MODEL) {
+  const res = await fetch('/api/groq', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, messages, max_tokens: 1500, temperature: 0.3 })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err?.error || `API error ${res.status}`);
+  }
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || '';
+}
+
+// ══════════════════════════════════════════════════════════
+// MENU TAB SWITCHING
+// ══════════════════════════════════════════════════════════
+let activeMenuTab = 'camera';
+let capturedImageBase64 = null;
+let cameraStream = null;
+
+function switchMenuTab(tab) {
+  activeMenuTab = tab;
+  ['camera','photo','type'].forEach(t => {
+    document.getElementById(`mode-${t}`).style.display = t === tab ? 'block' : 'none';
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+  });
+  // stop camera if switching away
+  if (tab !== 'camera' && cameraStream) stopCamera();
+}
+
+// ══════════════════════════════════════════════════════════
+// CAMERA
+// ══════════════════════════════════════════════════════════
+async function startCamera() {
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }
+    });
+    const video = document.getElementById('camera-video');
+    video.srcObject = cameraStream;
+    document.getElementById('camera-placeholder').style.display = 'none';
+    document.getElementById('camera-preview').style.display = 'block';
+    document.getElementById('camera-preview-img').style.display = 'none';
+  } catch(e) {
+    setScanStatus('⚠️ Camera permission denied — use the Photo or Type tab instead.', true);
+    switchMenuTab('photo');
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+  document.getElementById('camera-preview').style.display = 'none';
+  document.getElementById('camera-placeholder').style.display = 'block';
+}
+
+function capturePhoto() {
+  const video = document.getElementById('camera-video');
+  const canvas = document.getElementById('capture-canvas');
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  capturedImageBase64 = dataUrl.split(',')[1];
+
+  document.getElementById('captured-img').src = dataUrl;
+  document.getElementById('camera-preview').style.display = 'none';
+  document.getElementById('camera-preview-img').style.display = 'block';
+  stopCamera();
+  setScanStatus('📷 Photo captured! Hit "Get my recommendations" to analyse it.');
+}
+
+function retakePhoto() {
+  capturedImageBase64 = null;
+  document.getElementById('camera-preview-img').style.display = 'none';
+  hideScanStatus();
+  startCamera();
+}
+
+// ══════════════════════════════════════════════════════════
+// PHOTO UPLOAD
+// ══════════════════════════════════════════════════════════
+function handlePhotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const dataUrl = e.target.result;
+    capturedImageBase64 = dataUrl.split(',')[1];
+    document.getElementById('uploaded-img').src = dataUrl;
+    document.getElementById('photo-preview-img').style.display = 'block';
+    setScanStatus('🖼 Photo loaded! Hit "Get my recommendations" to analyse it.');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearPhoto() {
+  capturedImageBase64 = null;
+  document.getElementById('uploaded-img').src = '';
+  document.getElementById('photo-preview-img').style.display = 'none';
+  document.getElementById('photo-upload').value = '';
+  hideScanStatus();
+}
+
+function setScanStatus(msg, isError = false) {
+  const el = document.getElementById('scan-status');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.background = isError ? '#fff0ee' : 'var(--accent-light)';
+  el.style.borderColor = isError ? '#f4a999' : 'var(--accent)';
+  el.style.color = isError ? '#c0392b' : 'var(--accent)';
+}
+
+function hideScanStatus() {
+  document.getElementById('scan-status').style.display = 'none';
+}
+
+// ══════════════════════════════════════════════════════════
+// VISION: extract menu text from image via Groq
+// ══════════════════════════════════════════════════════════
+async function extractMenuFromImage(base64Image) {
+  setScanStatus('🔍 Reading menu from image…');
+  const content = [
+    {
+      type: 'text',
+      text: 'This is a photo of a restaurant menu. Extract ALL dish names and any brief descriptions you can see. Return only the list of dishes, one per line, including any prices if visible. If this is not a menu, say "NOT_A_MENU".'
+    },
+    {
+      type: 'image_url',
+      image_url: { url: `data:image/jpeg;base64,${base64Image}` }
+    }
+  ];
+
+  const text = await groqChat([{ role: 'user', content }], GROQ_VISION_MODEL);
+
+  if (text.includes('NOT_A_MENU')) {
+    throw new Error("That doesn't look like a menu — try a clearer photo.");
+  }
+  return text.trim();
+}
+
+// ══════════════════════════════════════════════════════════
+// AI RECOMMENDATIONS
+// ══════════════════════════════════════════════════════════
+async function getRecommendations() {
+  const venueVal = document.getElementById('venue-input').value.trim();
+  let menuVal = '';
+
+  const btn = document.getElementById('get-recs-btn');
+  btn.disabled = true;
+  btn.textContent = 'Working…';
+
+  try {
+    // Resolve menu text from whichever input mode is active
+    if (activeMenuTab === 'type') {
+      menuVal = (document.getElementById('menu-input').value || '').trim();
+      if (!menuVal) {
+        document.getElementById('menu-input').focus();
+        btn.disabled = false; btn.textContent = 'Get my recommendations →'; return;
+      }
+    } else if (capturedImageBase64) {
+      menuVal = await extractMenuFromImage(capturedImageBase64);
+      setScanStatus(`✅ Menu read! Found ${menuVal.split('\n').filter(Boolean).length} items.`);
+    } else {
+      setScanStatus('⚠️ Please capture or upload a photo first, or switch to the Type tab.', true);
+      btn.disabled = false; btn.textContent = 'Get my recommendations →'; return;
+    }
+
+    state.currentVenue = venueVal || 'This Restaurant';
+
+    // nav to results + show skeleton
+    go('s-results');
+    setNav('nav-rec');
+    document.getElementById('res-venue-badge').textContent = `🍽 ${state.currentVenue}`;
+    document.getElementById('res-sub').textContent = 'Analysing menu against your taste profile…';
+    document.getElementById('rec-list').innerHTML = `
+      <div class="skeleton-card"><div class="skeleton" style="height:18px;width:60%;margin-bottom:10px;"></div><div class="skeleton" style="height:12px;width:40%;margin-bottom:16px;"></div><div class="skeleton" style="height:8px;width:100%;"></div></div>
+      <div class="skeleton-card"><div class="skeleton" style="height:18px;width:55%;margin-bottom:10px;"></div><div class="skeleton" style="height:12px;width:35%;margin-bottom:16px;"></div><div class="skeleton" style="height:8px;width:100%;"></div></div>
+      <div class="skeleton-card"><div class="skeleton" style="height:18px;width:65%;margin-bottom:10px;"></div><div class="skeleton" style="height:12px;width:45%;margin-bottom:16px;"></div><div class="skeleton" style="height:8px;width:100%;"></div></div>`;
+
+    // Context pills
+    const pills = [state.context.time, state.context.mood, state.context.group, state.context.weather];
+    document.getElementById('ctx-pills').innerHTML = pills.map(p=>`<div class="ctx-pill">${p}</div>`).join('');
+
+    // Build recommendation prompt
+    const likedC  = Object.entries(state.prefs.cuisines).filter(([,v])=>v===1).map(([k])=>k);
+    const likedF  = Object.entries(state.prefs.flavors).filter(([,v])=>v===1).map(([k])=>k);
+    const likedI  = Object.entries(state.prefs.ingredients).filter(([,v])=>v===1).map(([k])=>k);
+    const avoidI  = Object.entries(state.prefs.ingredients).filter(([,v])=>v===-1).map(([k])=>k);
+    const dietary = state.prefs.dietary.filter(d=>d!=='None');
+
+    const sysPrompt = `You are Crave, a real-time food recommendation engine. You ONLY output valid JSON arrays, nothing else — no markdown, no explanation, no preamble.`;
+
+    const userPrompt = `Analyze this menu and return the top 4 ranked dishes for this user.
+
+USER TASTE PROFILE:
+- Favourite cuisines: ${likedC.join(', ') || 'not specified'}
+- Favourite flavours: ${likedF.join(', ') || 'not specified'}
+- Loved ingredients: ${likedI.join(', ') || 'not specified'}
+- Avoid ingredients: ${avoidI.join(', ') || 'none'}
+- Dietary restrictions: ${dietary.join(', ') || 'none'}
+- Spice tolerance: ${SPICE[state.prefs.spice]}
+- Past loved dishes: Black Cod Miso, Spicy Tuna, Nashville Hot Chicken, Burrata Toast
+
+CURRENT CONTEXT:
+- Time: ${state.context.time}
+- Mood: ${state.context.mood}
+- Group: ${state.context.group}
+- Weather: ${state.context.weather}
+
+VENUE: ${state.currentVenue}
+
+MENU:
+${menuVal}
+
+Return ONLY a JSON array with exactly 4 items:
+[{"name":"Dish Name","emoji":"🍣","score":94,"tags":[{"label":"Japanese","type":"cuisine"},{"label":"Umami","type":"flavor"}],"why":"Short reason max 20 words referencing user profile or context."}]
+
+Tag types: cuisine | flavor | diet | spice. Score: 0-100. Rank highest to lowest.`;
+
+    const text = await groqChat([
+      { role: 'system', content: sysPrompt },
+      { role: 'user',   content: userPrompt }
+    ]);
+
+    const recs = JSON.parse(text.replace(/```json|```/g,'').trim());
+    renderRecs(recs);
+
+  } catch(e) {
+    console.error(e);
+    document.getElementById('rec-list').innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-title">Couldn't load recommendations</div><div class="empty-sub">${e.message || 'Check your API key and connection, then try again.'}</div></div>`;
+    document.getElementById('res-sub').textContent = 'Something went wrong.';
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Get my recommendations →';
+}
+
+function renderRecs(recs) {
+  document.getElementById('res-sub').textContent = `${recs.length} dishes ranked for you`;
+  const list = document.getElementById('rec-list');
+  list.innerHTML = '';
+
+  recs.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = 'rec-card';
+    card.style.animationDelay = `${i*0.08}s`;
+
+    const tagHTML = (r.tags||[]).map(t =>
+      `<span class="rec-dish-tag ${t.type}">${t.label}</span>`
+    ).join('');
+
+    card.innerHTML = `
+      <div class="rec-card-top">
+        <div class="rec-rank-badge${i===0?' top':''}">${i===0?'★':`#${i+1}`}</div>
+        <div class="rec-info">
+          <div style="font-size:24px;margin-bottom:4px;">${r.emoji||'🍽'}</div>
+          <div class="rec-name">${r.name}</div>
+          <div class="rec-dish-tags">${tagHTML}</div>
+          <div class="rec-score">
+            <div class="score-bar-track"><div class="score-bar-fill" style="width:0%" data-pct="${r.score||80}"></div></div>
+            <div class="score-num">${r.score||80}%</div>
+          </div>
+        </div>
+      </div>
+      <div class="rec-why">
+        <span class="rec-why-icon">💡</span>
+        <div class="rec-why-text">${r.why}</div>
+      </div>
+      <div class="rec-actions">
+        <button class="action-btn order" data-card="${i}" onclick="markOrder(this, '${r.name.replace(/'/g,"\\'")}')">✓ I'll order this</button>
+        <button class="action-btn save" onclick="showToast('Saved to wishlist ✦')">🔖 Save</button>
+        <button class="action-btn skip" data-card="${i}" onclick="markSkip(this)">Skip</button>
+      </div>`;
+    list.appendChild(card);
+  });
+
+  // animate score bars
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(b => {
+      setTimeout(()=>{ b.style.width = b.dataset.pct+'%'; }, 200);
+    });
+  });
+}
+
+function markOrder(btn, name) {
+  btn.className = 'action-btn selected-order';
+  btn.textContent = '✓ Ordered!';
+
+  // find the emoji from the card
+  const card = btn.closest('.rec-card');
+  const emoji = card ? card.querySelector('[style*="font-size:24px"]')?.textContent || '🍽' : '🍽';
+
+  // store pending feedback item
+  state.pendingFeedback = { name, venue: state.currentVenue, emoji };
+  state.history.unshift({ name, venue: state.currentVenue, emoji, rating: null });
+
+  showToast(`Enjoy your ${name.split(' ').slice(0,2).join(' ')}! 🍴`);
+
+  // show feedback prompt after 4 seconds (simulates "after eating")
+  setTimeout(() => openFeedback(name, state.currentVenue, emoji), 4000);
+}
+
+function markSkip(btn) {
+  btn.className = 'action-btn selected-skip';
+  btn.textContent = 'Skipped';
+  showToast("Got it — we'll factor that in 👍");
+}
+
+// ══════════════════════════════════════════════════════════
+// FEEDBACK MODAL
+// ══════════════════════════════════════════════════════════
+function openFeedback(name, venue, emoji) {
+  document.getElementById('fb-dish-name').textContent = name;
+  document.getElementById('fb-dish-venue').textContent = venue;
+  document.getElementById('fb-emoji').textContent = emoji;
+  // reset stars
+  document.querySelectorAll('.fb-star').forEach(s => s.classList.remove('active'));
+  document.getElementById('fb-overlay').classList.add('show');
+}
+
+function closeFeedback(e) {
+  if (e && e.target !== document.getElementById('fb-overlay')) return;
+  document.getElementById('fb-overlay').classList.remove('show');
+}
+
+function submitFeedback(score, starEl) {
+  document.querySelectorAll('.fb-star').forEach(s => s.classList.remove('active'));
+  starEl.classList.add('active');
+
+  const labels = ['', 'Nope', 'OK', 'Good', 'Loved it'];
+  const emojis = ['', '😞', '😐', '🙂', '😋'];
+  const ratingStr = emojis[score] + ' ' + labels[score];
+
+  // update the history entry
+  if (state.pendingFeedback) {
+    const entry = state.history.find(h =>
+      h.name === state.pendingFeedback.name && h.rating === null
+    );
+    if (entry) entry.rating = ratingStr;
+    state.feedbackLog = state.feedbackLog || [];
+    state.feedbackLog.unshift({
+      ...state.pendingFeedback,
+      score,
+      rating: ratingStr,
+      context: { ...state.context },
+      timestamp: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+    });
+    state.pendingFeedback = null;
+  }
+
+  setTimeout(() => {
+    document.getElementById('fb-overlay').classList.remove('show');
+    const msgs = ['', 'Thanks — noted. We\'ll avoid similar dishes.', 'Good to know!', 'Nice! We\'ll recommend more like this.', 'Amazing — updating your profile now ✦'];
+    showToast(msgs[score]);
+  }, 500);
+}
+
+// ══════════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ══════════════════════════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  document.getElementById('clock').textContent = `${h}:${m.toString().padStart(2,'0')} ${ampm}`;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+makeToggleTags('cuisine-tags', CUISINES, 'cuisines', false);
+makeToggleTags('flavor-tags', FLAVORS, 'flavors', true);
+makeToggleTags('ingredient-tags', INGREDIENTS, 'ingredients', true);
+makeDietaryTags();
+makeSpice();
+
+makeCtxOptions('ctx-time',    ['Breakfast','Lunch','Dinner','Late Night'], 'time');
+makeCtxOptions('ctx-mood',    ['Adventurous','Comfort food','Light bite','Relaxed','Celebrating'], 'mood');
+makeCtxOptions('ctx-group',   ['Solo','Date night','Friends','Family','Work'], 'group');
+makeCtxOptions('ctx-weather', ['Hot & sunny','Warm','Cool','Cold & rainy'], 'weather');
+
+// default a few prefs so demos look good
+['Japanese','Thai','Italian'].forEach(c => state.prefs.cuisines[c]=1);
+['Umami','Spicy','Rich & creamy'].forEach(f => state.prefs.flavors[f]=1);
+['Seafood','Mushrooms'].forEach(i => state.prefs.ingredients[i]=1);
+state.prefs.spice = 2;
+makeToggleTags('cuisine-tags', CUISINES, 'cuisines', false);
+makeToggleTags('flavor-tags', FLAVORS, 'flavors', true);
+makeToggleTags('ingredient-tags', INGREDIENTS, 'ingredients', true);
+makeSpice();
+</script>
+</body>
+</html>
